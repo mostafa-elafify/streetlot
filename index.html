@@ -115,6 +115,11 @@
       </section>
 
       <section class="card" style="margin-top:18px">
+        <h2>Why a trip needs a lot</h2>
+        <div id="tripMath" class="hint" style="line-height:1.9"></div>
+      </section>
+
+      <section class="card" style="margin-top:18px">
         <h2>Impact so far</h2>
         <div class="stats">
           <div class="stat"><b class="num" id="iKg">0</b><span>kg diverted</span></div>
@@ -142,7 +147,12 @@ const MATERIALS = {
   glass:    {label:"Glass",        price: 0.8,  note:"bottles, jars"},
   hdpe:     {label:"HDPE plastic", price:11.0,  note:"detergent, shampoo"}
 };
-const THRESHOLD_KG = 25, THRESHOLD_EGP = 150;
+/* The pickup threshold is not a number we picked: it falls out of what a trip costs. */
+const TRIP = { cost: 12, minNet: 10 };   // EGP: fuel + time, and the least a collector will move for
+const COLLECTOR_KEEPS = 0.22;            // share of the lot's value the collector keeps on top of the payout
+function thresholdEgp(){ return (TRIP.cost + TRIP.minNet) / COLLECTOR_KEEPS; }  // value the lot must reach
+function avgPricePerKg(){ const kg = lotKg(); return kg > 0 ? lotEgp()/kg : 0; }
+function thresholdKgAtCurrentMix(){ const a = avgPricePerKg(); return a > 0 ? thresholdEgp()/a : Infinity; }
 const NEIGHBOURS = [
   {id:"b1", name:"Your building · 12 bags/week", kg: 0,  x: 70,  y: 60,  you:true},
   {id:"b2", name:"Next door · 9 bags/week",      kg: 6.4,x: 150, y: 48},
@@ -168,7 +178,7 @@ const egp = n => (Math.round(n*10)/10).toLocaleString("en-US");
 /* ---------- helpers ---------- */
 function lotKg(){ return S.bags.reduce((a,b)=>a+b.kg,0); }
 function lotEgp(){ return S.bags.reduce((a,b)=>a+b.kg*MATERIALS[b.m].price,0); }
-function eligible(){ return lotKg() >= THRESHOLD_KG || lotEgp() >= THRESHOLD_EGP; }
+function eligible(){ return lotEgp() >= thresholdEgp(); }
 
 /* ---------- render ---------- */
 function renderMaterials(){
@@ -184,12 +194,12 @@ function renderLot(){
   const kg = lotKg(), e = lotEgp();
   $("#lotKg").textContent = (Math.round(kg*10)/10).toString();
   $("#lotEgp").textContent = egp(e);
-  const pctKg = Math.min(100, kg/THRESHOLD_KG*100), pctE = Math.min(100, e/THRESHOLD_EGP*100);
-  $("#bar").style.width = Math.max(pctKg,pctE) + "%";
-  const needKg = Math.max(0, THRESHOLD_KG-kg), needEgp = Math.max(0, THRESHOLD_EGP-e);
-  $("#thresholdText").textContent = (needKg===0||needEgp===0)
-    ? `Threshold met · ${kg.toFixed(1)} kg · ${egp(e)} EGP`
-    : `Pickup needs ${THRESHOLD_KG} kg or ${THRESHOLD_EGP} EGP · ${needKg.toFixed(1)} kg or ${egp(needEgp)} EGP to go`;
+  const need = thresholdEgp(), pct = Math.min(100, e/need*100);
+  $("#bar").style.width = pct + "%";
+  const needEgp = Math.max(0, need - e), a0 = avgPricePerKg(), needKg = a0 > 0 ? needEgp/a0 : Infinity;
+  $("#thresholdText").textContent = needEgp <= 0
+    ? `Trip pays · lot worth ${egp(e)} EGP`
+    : `Trip needs ${egp(need)} EGP of material · ${egp(needEgp)} to go (about ${isFinite(needKg)?needKg.toFixed(1):"\u221e"} more kg at this mix)`;
   $("#offerBtn").disabled = !eligible() || !!S.offered;
   $("#bags").innerHTML = S.bags.length
     ? S.bags.slice().reverse().map(b=>`<div class="bag"><span>${MATERIALS[b.m].label}</span><span class="spacer"></span>
@@ -198,7 +208,7 @@ function renderLot(){
   $("#offerBox").classList.toggle("hide", !eligible() || !!S.offered);
   if(eligible() && !S.offered){
     $("#offerBox").className = "banner";
-    $("#offerBox").textContent = "This lot now pays for a trip. Offer it and a collector gets the route.";
+    $("#offerBox").textContent = `This lot now pays for a trip: ${egp(e)} EGP of material against a ${egp(need)} EGP trip threshold. Offer it and a collector gets the route.`;
   }
 }
 function renderCollector(){
@@ -224,6 +234,17 @@ function drawMap(o){
   const first = pts[0];
   const lead = first?`<path d="M30,210 L${first.x},${first.y}" stroke="#2a3341" stroke-dasharray="4 4" fill="none"/>`:"";
   $("#map").innerHTML = `<path d="${path}" stroke="#3fb950" stroke-width="2" fill="none" opacity=".85"/>${lead}${dots}${home}`;
+}
+function renderTripMath(){
+  const need = thresholdEgp(), a = avgPricePerKg();
+  const glassKg = MATERIALS.glass.price > 0 ? need/MATERIALS.glass.price : Infinity;
+  const aluKg = need/MATERIALS.alu.price;
+  $("#tripMath").innerHTML =
+    `A collector's trip costs about <b>${TRIP.cost} EGP</b> in fuel and time, and it is not worth moving for less than <b>${TRIP.minNet} EGP</b> of margin. ` +
+    `At a ${Math.round(COLLECTOR_KEEPS*100)}% margin the lot has to be worth <b>${egp(need)} EGP</b> before anyone comes. ` +
+    `Your current mix averages <b>${a?a.toFixed(2):"0"} EGP/kg</b>, so that is about <b>${a?Math.ceil(need/a):"\u2014"} kg</b>. ` +
+    `Same threshold, very different weight: <b>${Math.ceil(aluKg)} kg</b> of aluminium or <b>${Math.ceil(glassKg)} kg</b> of glass. ` +
+    `That is the whole point — glass alone never gets there, so the app tells you what to add instead of telling you to try harder.`;
 }
 function renderImpact(){
   $("#iKg").textContent = (Math.round(S.impact.kg*10)/10).toString();
@@ -292,7 +313,7 @@ $("#offerBtn").onclick = ()=>{
 };
 $("#resetBtn").onclick = ()=>{ S = blank(); save(); renderAll(); };
 
-function renderAll(){ renderLot(); renderCollector(); renderImpact(); }
+function renderAll(){ renderLot(); renderCollector(); renderImpact(); renderTripMath(); }
 renderMaterials(); renderPriceNote(); renderAll();
 </script>
 </body>
