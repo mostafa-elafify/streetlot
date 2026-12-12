@@ -15,6 +15,25 @@ In dense Egyptian neighbourhoods a household throws out a kilo or two of paper, 
 StreetLot turns a street into one buyer.
 
 1. A household picks what it is throwing out (material + weight) and adds it to the street lot.
+2. 2. The lot is priced from a per-material price table and shown against a pickup threshold — the point where a trip pays.
+   3. 3. When the lot crosses the threshold, the street can offer it. The app ranks the collectors who can take it and builds the route.
+      4. 4. The collector view shows the ordered stops, the dis# StreetLot
+
+**One household's recyclables aren't worth a collector's trip. A street's are.**
+
+Built for **Arbiter Hacks V1** — Theme Track: *Rethinking Waste*.
+
+Live demo: https://mostafa-elafify.github.io/streetlot/
+
+## The problem
+
+In dense Egyptian neighbourhoods a household throws out a kilo or two of paper, PET and metal a week. A collector's round costs time and fuel, so a single bag is not worth collecting — it goes into the general waste and ends up buried or burned. The material is recyclable; the *trip* is not economic.
+
+## What StreetLot does
+
+StreetLot turns a street into one buyer.
+
+1. A household picks what it is throwing out (material + weight) and adds it to the street lot.
 2. The lot is priced from a per-material price table and shown against a pickup threshold — the point where a trip pays.
 3. When the lot crosses the threshold, the street can offer it. The app ranks the collectors who can take it and builds the route.
 4. The collector view shows the ordered stops, the distance, the total weight and the payout.
