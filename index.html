@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreetLot — your street's recycling, pooled into lots worth a trip</title>
+<meta name="description" content="One household's recyclables are not worth a collector's trip. Pooled into a street lot, they are.">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121821; --panel2:#182130; --line:#243044;
+    --ink:#e8eef6; --muted:#8b9bb0; --green:#3fb950; --green2:#2ea043;
+    --amber:#d29922; --red:#e5484d; --blue:#4c8dff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.2px}
+  .dot{width:12px;height:12px;border-radius:3px;background:var(--green)}
+  .tag{font-size:13px;color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  h1{font-size:31px;line-height:1.2;letter-spacing:-.6px;margin:14px 0 8px;max-width:760px}
+  .lead{color:var(--muted);max-width:700px;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:1.25fr .95fr;gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 14px}
+  .lot{display:flex;align-items:baseline;gap:10px}
+  .big{font-size:40px;font-weight:700;letter-spacing:-1px}
+  .unit{color:var(--muted);font-size:15px}
+  .bar{height:12px;border-radius:999px;background:var(--panel2);margin:14px 0 8px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#2ea043,#56d364);width:0;transition:width .45s ease}
+  .hint{font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+  button{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+  button:hover{border-color:#35507a}
+  button.primary{background:var(--green2);border-color:var(--green2);color:#06210c;font-weight:650}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+  .chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip[aria-pressed="true"]{border-color:var(--green);background:#12251a;color:#9ae6a6}
+  .chip small{color:var(--muted);margin-left:6px}
+  .bag{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .bag:last-child{border-bottom:0}
+  .num{font-variant-numeric:tabular-nums}
+  .stop{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .stop:last-child{border-bottom:0}
+  .stop .n{width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+  svg.map{width:100%;height:auto;background:#0d131b;border:1px solid var(--line);border-radius:12px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:24px;letter-spacing:-.5px}
+  .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .banner{font-size:13px;color:#9ae6a6;background:#0f2417;border:1px solid #1d4d2c;border-radius:10px;padding:10px 12px;margin-top:12px}
+  .banner.warn{color:#f0d38a;background:#241f0f;border-color:#4d3f1d}
+  footer{margin-top:26px;font-size:12px;color:#6d7a8c;line-height:1.7}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot"></span> StreetLot</div>
+    <span class="tag">Arbiter Hacks V1 · Theme: Rethinking Waste</span>
+  </header>
+
+  <h1>One household's recyclables aren't worth a collector's trip. A street's are.</h1>
+  <p class="lead">Add what you're throwing out. StreetLot prices it, pools it with your neighbours into a lot, and offers the lot to a collector only when the trip actually pays. Demo neighbourhood, demo prices — nothing here is a real quote.</p>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>Your street lot · El Mansoura demo block</h2>
+        <div class="lot"><span class="big num" id="lotKg">0</span><span class="unit">kg pooled</span>
+          <span class="spacer"></span>
+          <span class="unit">worth <b class="num" id="lotEgp">0</b> EGP</span></div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="row"><span class="hint" id="thresholdText">Pickup needs 25 kg or 150 EGP</span><span class="spacer"></span>
+          <button class="ghost" id="resetBtn">Reset demo</button></div>
+        <div id="offerBox" class="banner hide"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="primary" id="offerBtn" disabled>Offer this lot to collectors</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:18px">
+        <h2>Add what you're throwing out</h2>
+        <div class="chips" id="materials"></div>
+        <div class="row" style="margin-top:12px">
+          <label class="hint">How much? </label>
+          <input id="kg" type="range" min="0.2" max="6" step="0.2" value="1.2" style="flex:1;min-width:180px">
+          <b class="num" id="kgVal">1.2 kg</b>
+          <button class="primary" id="addBtn">Add to the lot</button>
+        </div>
+        <div class="hint" id="priceNote" style="margin-top:8px"></div>
+        <div style="margin-top:14px" id="bags"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Collector view</h2>
+        <div id="collectorEmpty" class="hint">No lot offered yet. Pool at least one pickup threshold, then offer it.</div>
+        <div id="collectorBox" class="hide">
+          <div class="row"><b id="routeName">Route</b><span class="spacer"></span><span class="hint num" id="routeMeta"></span></div>
+          <svg class="map" id="map" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="stops" style="margin-top:12px"></div>
+          <div class="stats">
+            <div class="stat"><b class="num" id="sKm">0</b><span>km</span></div>
+            <div class="stat"><b class="num" id="sKg">0</b><span>kg</span></div>
+            <div class="stat"><b class="num" id="sPayout">0</b><span>EGP payout</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:18px">
+        <h2>Impact so far</h2>
+        <div class="stats">
+          <div class="stat"><b class="num" id="iKg">0</b><span>kg diverted</span></div>
+          <div class="stat"><b class="num" id="iEgp">0</b><span>EGP to homes</span></div>
+          <div class="stat"><b class="num" id="iTrips">0</b><span>trips saved</span></div>
+        </div>
+        <div class="hint" style="margin-top:12px">Trips saved counts the separate collector runs the street did not pay for: one pooled route replaces one trip per stop after the first.</div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    Built fresh for Arbiter Hacks V1 (Theme: Rethinking Waste). Single page, no backend, no external APIs, no keys. All prices, buildings and collectors in this demo are synthetic sample data written by hand for the demo — they are not market rates and nothing here is a real offer to buy or sell material. AI tools were used while building this; the README says how.
+  </footer>
+</div>
+
+<script>
+/* ---------- demo data (synthetic) ---------- */
+const MATERIALS = {
+  pet:      {label:"PET bottles",  price: 9.0,  note:"clear bottles, rinsed"},
+  cardboard:{label:"Cardboard",    price: 4.5,  note:"flattened boxes"},
+  paper:    {label:"Paper",        price: 3.5,  note:"newspaper, office paper"},
+  alu:      {label:"Aluminium",    price:22.0,  note:"cans, foil trays"},
+  metal:    {label:"Scrap metal",  price:15.0,  note:"small iron/steel"},
+  glass:    {label:"Glass",        price: 0.8,  note:"bottles, jars"},
+  hdpe:     {label:"HDPE plastic", price:11.0,  note:"detergent, shampoo"}
+};
+const THRESHOLD_KG = 25, THRESHOLD_EGP = 150;
+const NEIGHBOURS = [
+  {id:"b1", name:"Your building · 12 bags/week", kg: 0,  x: 70,  y: 60,  you:true},
+  {id:"b2", name:"Next door · 9 bags/week",      kg: 6.4,x: 150, y: 48},
+  {id:"b3", name:"Across the street · 14 bags",  kg: 8.1,x: 96,  y: 150},
+  {id:"b4", name:"Corner shop",                  kg: 11.2,x: 250, y: 96},
+  {id:"b5", name:"Bakery block",                 kg: 5.3,x: 205, y: 186}
+];
+const COLLECTORS = [
+  {id:"c1", name:"Hassan · cart + pickup", km:1.1, rate:0.78, minKg:20, accepts:["pet","cardboard","paper","alu","metal","hdpe"]},
+  {id:"c2", name:"Recycling co-op (Zagazig rd)", km:4.6, rate:0.92, minKg:35, accepts:["pet","cardboard","paper","alu","metal","glass","hdpe"]},
+  {id:"c3", name:"Usta Ahmed · metals only", km:2.3, rate:0.85, minKg:12, accepts:["alu","metal"]}
+];
+
+/* ---------- state ---------- */
+const KEY = "streetlot_v1";
+let S = load();
+function blank(){ return {bags:[], offered:null, impact:{kg:0, egp:0, trips:0}, material:"pet"}; }
+function load(){ try{ return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ return blank(); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+const $ = s=>document.querySelector(s);
+const egp = n => (Math.round(n*10)/10).toLocaleString("en-US");
+
+/* ---------- helpers ---------- */
+function lotKg(){ return S.bags.reduce((a,b)=>a+b.kg,0); }
+function lotEgp(){ return S.bags.reduce((a,b)=>a+b.kg*MATERIALS[b.m].price,0); }
+function eligible(){ return lotKg() >= THRESHOLD_KG || lotEgp() >= THRESHOLD_EGP; }
+
+/* ---------- render ---------- */
+function renderMaterials(){
+  $("#materials").innerHTML = Object.entries(MATERIALS).map(([k,m])=>
+    `<button class="chip" data-m="${k}" aria-pressed="${S.material===k}">${m.label}<small>${m.price} EGP/kg</small></button>`).join("");
+  $("#materials").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ S.material=c.dataset.m; save(); renderMaterials(); renderPriceNote(); });
+}
+function renderPriceNote(){
+  const m = MATERIALS[S.material];
+  $("#priceNote").textContent = `${m.label}: ${m.note}. Demo price ${m.price} EGP/kg.`;
+}
+function renderLot(){
+  const kg = lotKg(), e = lotEgp();
+  $("#lotKg").textContent = (Math.round(kg*10)/10).toString();
+  $("#lotEgp").textContent = egp(e);
+  const pctKg = Math.min(100, kg/THRESHOLD_KG*100), pctE = Math.min(100, e/THRESHOLD_EGP*100);
+  $("#bar").style.width = Math.max(pctKg,pctE) + "%";
+  const needKg = Math.max(0, THRESHOLD_KG-kg), needEgp = Math.max(0, THRESHOLD_EGP-e);
+  $("#thresholdText").textContent = (needKg===0||needEgp===0)
+    ? `Threshold met · ${kg.toFixed(1)} kg · ${egp(e)} EGP`
+    : `Pickup needs ${THRESHOLD_KG} kg or ${THRESHOLD_EGP} EGP · ${needKg.toFixed(1)} kg or ${egp(needEgp)} EGP to go`;
+  $("#offerBtn").disabled = !eligible() || !!S.offered;
+  $("#bags").innerHTML = S.bags.length
+    ? S.bags.slice().reverse().map(b=>`<div class="bag"><span>${MATERIALS[b.m].label}</span><span class="spacer"></span>
+        <span class="num">${b.kg} kg</span><span class="num" style="width:92px;text-align:right">${egp(b.kg*MATERIALS[b.m].price)} EGP</span></div>`).join("")
+    : `<div class="hint">No bags yet. Add one above.</div>`;
+  $("#offerBox").classList.toggle("hide", !eligible() || !!S.offered);
+  if(eligible() && !S.offered){
+    $("#offerBox").className = "banner";
+    $("#offerBox").textContent = "This lot now pays for a trip. Offer it and a collector gets the route.";
+  }
+}
+function renderCollector(){
+  if(!S.offered){ $("#collectorEmpty").classList.remove("hide"); $("#collectorBox").classList.add("hide"); return; }
+  $("#collectorEmpty").classList.add("hide"); $("#collectorBox").classList.remove("hide");
+  const o = S.offered;
+  $("#routeName").textContent = o.collector;
+  $("#routeMeta").textContent = `${o.stops.length} stops · ${o.km.toFixed(1)} km · ${o.kg.toFixed(1)} kg`;
+  $("#stops").innerHTML = o.stops.map((s,i)=>`<div class="stop"><span class="n">${i+1}</span>
+      <span>${s.name}</span><span class="spacer"></span><span class="num">${s.kg.toFixed(1)} kg</span>
+      <span class="num" style="width:76px;text-align:right">${egp(s.value)} EGP</span></div>`).join("");
+  $("#sKm").textContent = o.km.toFixed(1);
+  $("#sKg").textContent = o.kg.toFixed(1);
+  $("#sPayout").textContent = egp(o.payout);
+  drawMap(o);
+}
+function drawMap(o){
+  const pts = o.stops;
+  const path = pts.map((p,i)=>`${i?"L":"M"}${p.x},${p.y}`).join(" ");
+  const dots = pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="7" fill="#3fb950" opacity="${.35+.65*(i+1)/pts.length}"/>
+    <text x="${p.x+11}" y="${p.y+4}" fill="#8b9bb0" font-size="10">${i+1}</text>`).join("");
+  const home = `<circle cx="30" cy="210" r="6" fill="#4c8dff"/><text x="41" y="214" fill="#8b9bb0" font-size="10">depot</text>`;
+  const first = pts[0];
+  const lead = first?`<path d="M30,210 L${first.x},${first.y}" stroke="#2a3341" stroke-dasharray="4 4" fill="none"/>`:"";
+  $("#map").innerHTML = `<path d="${path}" stroke="#3fb950" stroke-width="2" fill="none" opacity=".85"/>${lead}${dots}${home}`;
+}
+function renderImpact(){
+  $("#iKg").textContent = (Math.round(S.impact.kg*10)/10).toString();
+  $("#iEgp").textContent = egp(S.impact.egp);
+  $("#iTrips").textContent = S.impact.trips.toString();
+}
+
+/* ---------- route ---------- */
+function nearestOrder(start, pts){
+  const left = pts.slice(), out = [];
+  let cur = start;
+  while(left.length){
+    let bi=0, bd=Infinity;
+    left.forEach((p,i)=>{ const d=Math.hypot(p.x-cur.x,p.y-cur.y); if(d<bd){bd=d;bi=i;} });
+    cur = left.splice(bi,1)[0]; out.push(cur);
+  }
+  return out;
+}
+function twoOpt(order){
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  let best=order.slice(), improved=true;
+  const cost=o=>o.reduce((a,p,i)=> i? a+d(o[i-1],p) : a+d({x:30,y:210},p),0);
+  while(improved){
+    improved=false;
+    for(let i=1;i<best.length-1;i++){
+      for(let j=i+1;j<best.length;j++){
+        const cand=best.slice(0,i).concat(best.slice(i,j+1).reverse(),best.slice(j+1));
+        if(cost(cand)<cost(best)-1e-6){ best=cand; improved=true; }
+      }
+    }
+  }
+  return best;
+}
+const PX_PER_KM = 200;
+function buildOffer(){
+  const stops = [{name:NEIGHBOURS[0].name, kg:lotKg(), value:lotEgp(), x:NEIGHBOURS[0].x, y:NEIGHBOURS[0].y}];
+  NEIGHBOURS.slice(1).forEach(n=>{
+    if(n.kg>0) stops.push({name:n.name, kg:n.kg, value:n.kg*6.2, x:n.x, y:n.y});
+  });
+  const ordered = twoOpt(nearestOrder({x:30,y:210}, stops));
+  let km = Math.hypot(ordered[0].x-30, ordered[0].y-210);
+  for(let i=1;i<ordered.length;i++) km += Math.hypot(ordered[i].x-ordered[i-1].x, ordered[i].y-ordered[i-1].y);
+  km = km/PX_PER_KM;
+  const kg = ordered.reduce((a,s)=>a+s.kg,0), value = ordered.reduce((a,s)=>a+s.value,0);
+  const best = COLLECTORS.filter(c=>kg>=c.minKg).sort((a,b)=> (value*b.rate - b.km*2) - (value*a.rate - a.km*2))[0] || COLLECTORS[0];
+  return {
+    collector: `${best.name} · ${best.km} km away`,
+    stops: ordered, km, kg, payout: value*best.rate,
+    value, rate: best.rate
+  };
+}
+
+/* ---------- events ---------- */
+$("#kg").oninput = e => { $("#kgVal").textContent = Number(e.target.value).toFixed(1)+" kg"; };
+$("#addBtn").onclick = ()=>{
+  const kg = Number($("#kg").value);
+  S.bags.push({m:S.material, kg});
+  S.offered = null;
+  save(); renderAll();
+};
+$("#offerBtn").onclick = ()=>{
+  const o = buildOffer();
+  S.offered = o;
+  S.impact.kg += o.kg; S.impact.egp += o.payout; S.impact.trips += Math.max(0, o.stops.length - 1);
+  save(); renderAll();
+};
+$("#resetBtn").onclick = ()=>{ S = blank(); save(); renderAll(); };
+
+function renderAll(){ renderLot(); renderCollector(); renderImpact(); }
+renderMaterials(); renderPriceNote(); renderAll();
+</script>
+</body>
+</html>
