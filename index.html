@@ -77,7 +77,8 @@
           <span class="unit">worth <b class="num" id="lotEgp">0</b> EGP</span></div>
         <div class="bar"><i id="bar"></i></div>
         <div class="row"><span class="hint" id="thresholdText">Pickup needs 25 kg or 150 EGP</span><span class="spacer"></span>
-          <button class="ghost" id="resetBtn">Reset demo</button></div>
+          <button class="ghost" id="weekBtn">Run a week (demo)</button>
+          <button class="ghost" id="resetBtn">Reset</button></div>
         <div id="offerBox" class="banner hide"></div>
         <div class="row" style="margin-top:14px">
           <button class="primary" id="offerBtn" disabled>Offer this lot to collectors</button>
@@ -202,7 +203,7 @@ function renderLot(){
     : `Trip needs ${egp(need)} EGP of material · ${egp(needEgp)} to go (about ${isFinite(needKg)?needKg.toFixed(1):"\u221e"} more kg at this mix)`;
   $("#offerBtn").disabled = !eligible() || !!S.offered;
   $("#bags").innerHTML = S.bags.length
-    ? S.bags.slice().reverse().map(b=>`<div class="bag"><span>${MATERIALS[b.m].label}</span><span class="spacer"></span>
+    ? S.bags.slice().reverse().map(b=>`<div class="bag"><span>${MATERIALS[b.m].label}<span class="hint" style="margin-left:8px">${b.by||"you"}</span></span><span class="spacer"></span>
         <span class="num">${b.kg} kg</span><span class="num" style="width:92px;text-align:right">${egp(b.kg*MATERIALS[b.m].price)} EGP</span></div>`).join("")
     : `<div class="hint">No bags yet. Add one above.</div>`;
   $("#offerBox").classList.toggle("hide", !eligible() || !!S.offered);
@@ -301,7 +302,7 @@ function buildOffer(){
 $("#kg").oninput = e => { $("#kgVal").textContent = Number(e.target.value).toFixed(1)+" kg"; };
 $("#addBtn").onclick = ()=>{
   const kg = Number($("#kg").value);
-  S.bags.push({m:S.material, kg});
+  S.bags.push({m:S.material, kg, by:"you"});
   S.offered = null;
   save(); renderAll();
 };
@@ -312,6 +313,36 @@ $("#offerBtn").onclick = ()=>{
   save(); renderAll();
 };
 $("#resetBtn").onclick = ()=>{ S = blank(); save(); renderAll(); };
+
+/* Demo: one week of the street, so you can watch a lot cross the threshold.
+   The neighbours' bags are scripted, not random: a demo should be reproducible. */
+const WEEK = [
+  {day:"Mon", bags:[["b2","cardboard",1.8],["b3","pet",1.1]]},
+  {day:"Tue", bags:[["b4","cardboard",3.2],["b2","hdpe",1.4]]},
+  {day:"Wed", bags:[["b5","paper",2.1],["b3","pet",1.6],["b4","alu",0.4]]},
+  {day:"Thu", bags:[["b2","glass",2.0],["b5","cardboard",2.4]]},
+  {day:"Fri", bags:[["b4","pet",2.6],["b3","alu",0.5]]},
+  {day:"Sat", bags:[["b2","pet",1.2],["b5","hdpe",0.9]]},
+  {day:"Sun", bags:[["b4","cardboard",2.8]]}
+];
+let weekRunning = false;
+$("#weekBtn").onclick = async ()=>{
+  if(weekRunning) return;
+  weekRunning = true;
+  const label = $("#weekBtn"); label.disabled = true;
+  for(const d of WEEK){
+    for(const [id, m, kg] of d.bags){
+      const n = NEIGHBOURS.find(x=>x.id===id);
+      S.bags.push({m, kg, by:n.name.split(" · ")[0]});
+      save(); renderAll();
+      label.textContent = d.day;
+      await new Promise(r=>setTimeout(r, 260));
+      if(eligible()) break;
+    }
+    if(eligible()) break;
+  }
+  label.textContent = "Run a week (demo)"; label.disabled = false; weekRunning = false;
+};
 
 function renderAll(){ renderLot(); renderCollector(); renderImpact(); renderTripMath(); }
 renderMaterials(); renderPriceNote(); renderAll();
